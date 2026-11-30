@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Habitual helps you build better daily routines: track habits, protect your streaks, set goals and see your progress over time." />
+  <meta name="theme-color" content="#465dff" />
+  <title>Habitual: Daily Habit Tracker</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23465dff'/><path d='M28 52l15 15 30-32' stroke='white' stroke-width='11' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    // Apply the saved (or system) theme before first paint to avoid a flash.
+    (function () {
+      try {
+        var saved = localStorage.getItem('habit-tracker:theme');
+        var dark = saved === 'dark' || saved === 'light' ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      } catch (e) { document.documentElement.dataset.theme = 'light'; }
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Icon sprite -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1h-4.5v-6h-6v6H4.5a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16M7 16.5V11M12 16.5V6M17 16.5v-8"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.5 21V4M5.5 4.5h11.5l-2.5 4 2.5 4H5.5"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h8M16 7h4M4 17h3M11 17h9"/><circle cx="14" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5.5v13M15 5.5v13"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 3.5 5.5 5.5 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.7 1.5-4.3 2.6-5.3.3 1.7 1.2 2.8 2.6 3.2.6-3.2-.9-5.8.3-8.4z"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5.5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4.5M16 6h3a3 3 0 0 1-3 4.5M12 13.5V17M8.5 20.5h7M9.5 17h5v3.5h-5z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M5.5 3.5h9l4 4v13h-13zM14 3.5V8h4.5M8.5 12.5h7M8.5 16h4.5"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5 13.8 10l6.7 2-6.7 2L12 20.5 10.2 14 3.5 12l6.7-2z"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5M12 16h.01"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 10 6 6 6-6"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="app">
+    <!-- Sidebar (desktop) -->
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#/dashboard">
+        <span class="brand__logo" aria-hidden="true"><svg class="ic"><use href="#i-check"/></svg></span>
+        <span class="brand__name">Habitual</span>
+      </a>
+      <nav class="nav" id="nav"></nav>
+      <div class="sidebar__foot">
+        <div class="sidebar__card">
+          <strong id="side-progress-title">Today</strong>
+          <div class="meter meter--sm"><i id="side-progress-bar"></i></div>
+          <span id="side-progress-text" class="muted"></span>
+        </div>
+        <p class="sidebar__privacy"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>Your data stays in this browser.</p>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar__title">
+          <span class="topbar__logo" aria-hidden="true"><svg class="ic"><use href="#i-check"/></svg></span>
+          <div>
+            <strong id="topbar-title">Dashboard</strong>
+            <span class="muted" id="topbar-date"></span>
+          </div>
+        </div>
+        <div class="topbar__actions">
+          <button class="btn btn--primary btn--sm" type="button" data-action="new-habit" title="New habit (N)">
+            <svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>New habit</span>
+          </button>
+          <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Toggle theme">
+            <svg class="ic icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+            <svg class="ic icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+          </button>
+          <a class="avatar" href="#/settings" id="avatar" title="Settings" aria-label="Open settings"></a>
+        </div>
+      </header>
+
+      <main id="main" class="content" tabindex="-1">
+        <div class="banner banner--warn" id="storage-warning" hidden role="alert">
+          Your browser is blocking local storage, so progress won’t be saved after a refresh (this can happen in private browsing).
+        </div>
+
+        <!-- ============ Dashboard ============ -->
+        <section class="view" data-view="dashboard" aria-labelledby="dash-greeting" hidden>
+          <div class="hero">
+            <div class="hero__text">
+              <p class="hero__eyebrow" id="dash-date"></p>
+              <h1 class="hero__title" id="dash-greeting" tabindex="-1">Hello 👋</h1>
+              <p class="hero__sub" id="dash-headline"></p>
+              <p class="hero__quote" id="dash-quote"></p>
+            </div>
+            <div class="ring" id="dash-ring" role="img" aria-label="">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="ring__track" cx="60" cy="60" r="52" />
+                <circle class="ring__value" id="ring-value" cx="60" cy="60" r="52" />
+              </svg>
+              <div class="ring__label"><strong id="ring-percent">0%</strong><span>today</span></div>
+            </div>
+          </div>
+
+          <div class="kpis" id="dash-kpis"></div>
+
+          <div class="grid grid--dash">
+            <div class="card">
+              <div class="card__head">
+                <div><h2 class="card__title">Today’s habits</h2><p class="card__sub" id="dash-today-sub"></p></div>
+                <a class="link" href="#/habits">Manage <svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></a>
+              </div>
+              <div id="dash-today"></div>
+            </div>
+            <div class="stack">
+              <div class="card">
+                <div class="card__head"><div><h2 class="card__title">Last 7 days</h2><p class="card__sub" id="dash-week-sub"></p></div></div>
+                <div id="dash-week"></div>
+              </div>
+              <div class="card">
+                <div class="card__head"><div><h2 class="card__title">Top streaks</h2><p class="card__sub">Your longest active runs</p></div></div>
+                <div id="dash-streaks"></div>
+              </div>
+              <div class="card">
+                <div class="card__head"><div><h2 class="card__title">Today’s note</h2><p class="card__sub">How is the day going?</p></div></div>
+                <label class="sr-only" for="dash-note">Note for today</label>
+                <textarea class="textarea" id="dash-note" rows="3" maxlength="1000" placeholder="Write a quick reflection…"></textarea>
+                <span class="save-hint" id="dash-note-saved" aria-live="polite"></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ My Habits ============ -->
+        <section class="view" data-view="habits" aria-labelledby="habits-title" hidden>
+          <div class="page-head">
+            <div><h1 id="habits-title" tabindex="-1">My Habits</h1><p>Create, edit, pause and organise everything you’re working on.</p></div>
+            <button class="btn btn--primary" type="button" data-action="new-habit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>New habit</button>
+          </div>
+          <div class="toolbar">
+            <label class="search" for="habit-search">
+              <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+              <span class="sr-only">Search habits</span>
+              <input id="habit-search" type="search" placeholder="Search habits" autocomplete="off" />
+            </label>
+            <label class="select-field"><span class="sr-only">Status</span>
+              <select id="filter-status">
+                <option value="all">All habits</option>
+                <option value="todo">To do today</option>
+                <option value="done">Done today</option>
+                <option value="active">Active</option>
+                <option value="paused">Paused</option>
+              </select>
+            </label>
+            <label class="select-field"><span class="sr-only">Category</span><select id="filter-category"></select></label>
+            <label class="select-field"><span class="sr-only">Sort by</span>
+              <select id="filter-sort">
+                <option value="custom">Sort: Date added</option>
+                <option value="time">Sort: Time of day</option>
+                <option value="name">Sort: Name</option>
+                <option value="streak">Sort: Current streak</option>
+                <option value="rate">Sort: Consistency</option>
+              </select>
+            </label>
+          </div>
+          <p class="list-count muted" id="habit-count"></p>
+          <ul class="habit-grid" id="habit-list"></ul>
+          <div class="empty" id="habits-empty" hidden></div>
+        </section>
+
+        <!-- ============ Calendar ============ -->
+        <section class="view" data-view="calendar" aria-labelledby="calendar-title" hidden>
+          <div class="page-head">
+            <div><h1 id="calendar-title" tabindex="-1">Calendar</h1><p>Look back at your consistency and keep a note for each day.</p></div>
+            <label class="select-field"><span class="sr-only">Show habit</span><select id="cal-habit"></select></label>
+          </div>
+          <div class="grid grid--cal">
+            <div class="card">
+              <div class="card__head">
+                <div><h2 class="card__title" id="cal-month" aria-live="polite"></h2><p class="card__sub" id="cal-caption"></p></div>
+                <div class="pager">
+                  <button type="button" class="icon-btn icon-btn--sm" id="cal-prev" aria-label="Previous month"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+                  <button type="button" class="btn btn--ghost btn--sm" id="cal-today">Today</button>
+                  <button type="button" class="icon-btn icon-btn--sm" id="cal-next" aria-label="Next month"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+                </div>
+              </div>
+              <div class="cal-stats" id="cal-stats"></div>
+              <div class="calendar__weekdays" id="cal-weekdays" aria-hidden="true"></div>
+              <div class="calendar__grid" id="cal-grid"></div>
+              <div class="heat-legend" aria-hidden="true">
+                <span>Less</span><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i><span>More</span>
+                <span class="heat-legend__sep"></span><i class="h0"></i><span>Nothing scheduled</span>
+              </div>
+            </div>
+            <div class="card day-panel">
+              <div class="card__head"><div><h2 class="card__title" id="day-title"></h2><p class="card__sub" id="day-sub"></p></div></div>
+              <ul class="status-list" id="day-list"></ul>
+              <label class="field">
+                <span class="field__label"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg>Daily note</span>
+                <textarea class="textarea" id="day-note" rows="5" maxlength="1000" placeholder="How did the day go? What helped, what got in the way?"></textarea>
+              </label>
+              <span class="save-hint" id="day-note-saved" aria-live="polite"></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ Analytics ============ -->
+        <section class="view" data-view="analytics" aria-labelledby="analytics-title" hidden>
+          <div class="page-head">
+            <div><h1 id="analytics-title" tabindex="-1">Analytics</h1><p>See what you complete consistently and where you struggle.</p></div>
+            <div class="segmented" id="an-range" role="group" aria-label="Time range">
+              <button type="button" data-range="7" aria-pressed="false">7 days</button>
+              <button type="button" data-range="30" aria-pressed="true">30 days</button>
+              <button type="button" data-range="90" aria-pressed="false">90 days</button>
+            </div>
+          </div>
+          <div class="kpis" id="an-kpis"></div>
+          <div class="card">
+            <div class="card__head"><div><h2 class="card__title">Daily completion rate</h2><p class="card__sub" id="an-trend-sub"></p></div></div>
+            <div id="an-trend"></div>
+          </div>
+          <div class="grid grid--2">
+            <div class="card">
+              <div class="card__head"><div><h2 class="card__title">By day of the week</h2><p class="card__sub" id="an-weekday-sub"></p></div></div>
+              <div id="an-weekday"></div>
+            </div>
+            <div class="card">
+              <div class="card__head"><div><h2 class="card__title">By category</h2><p class="card__sub" id="an-cat-sub"></p></div></div>
+              <div id="an-cats"></div>
+            </div>
+          </div>
+          <div class="grid grid--2">
+            <div class="card">
+              <div class="card__head"><div><h2 class="card__title">Monthly performance</h2><p class="card__sub">Completion rate for the last 6 months</p></div></div>
+              <div id="an-months"></div>
+            </div>
+            <div class="card">
+              <div class="card__head"><div><h2 class="card__title">Habit consistency</h2><p class="card__sub" id="an-rank-sub"></p></div></div>
+              <div id="an-rank"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ Goals ============ -->
+        <section class="view" data-view="goals" aria-labelledby="goals-title" hidden>
+          <div class="page-head">
+            <div><h1 id="goals-title" tabindex="-1">Goals</h1><p>Set targets for the month and for each habit every week.</p></div>
+          </div>
+          <div class="card goal-month" id="goal-month"></div>
+          <div class="card">
+            <div class="card__head">
+              <div><h2 class="card__title">Weekly goals</h2><p class="card__sub" id="goal-week-sub"></p></div>
+            </div>
+            <div id="goal-week"></div>
+          </div>
+        </section>
+
+        <!-- ============ My Journey ============ -->
+        <section class="view" data-view="journey" aria-labelledby="journey-title" hidden>
+          <div class="page-head">
+            <div><h1 id="journey-title" tabindex="-1">My Journey</h1><p>A timeline of your milestones and personal growth.</p></div>
+          </div>
+          <div class="kpis" id="jr-kpis"></div>
+          <div class="grid grid--journey">
+            <div class="card">
+              <div class="card__head"><div><h2 class="card__title">Milestones</h2><p class="card__sub">Newest first</p></div></div>
+              <ol class="timeline" id="jr-list"></ol>
+            </div>
+            <div class="card">
+              <div class="card__head"><div><h2 class="card__title">Up next</h2><p class="card__sub">Your closest streak milestones</p></div></div>
+              <div id="jr-next"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ Settings ============ -->
+        <section class="view" data-view="settings" aria-labelledby="settings-title" hidden>
+          <div class="page-head">
+            <div><h1 id="settings-title" tabindex="-1">Settings</h1><p>Personalise Habitual and manage your data.</p></div>
+          </div>
+          <div class="settings">
+            <div class="card setting-group">
+              <h2 class="card__title">Profile</h2>
+              <label class="setting">
+                <span><strong>Your name</strong><small>Used in your greeting on the dashboard.</small></span>
+                <input class="input" id="set-name" type="text" maxlength="30" autocomplete="given-name" placeholder="e.g. Alex" />
+              </label>
+            </div>
+            <div class="card setting-group">
+              <h2 class="card__title">Preferences</h2>
+              <div class="setting">
+                <span><strong>Theme</strong><small>Light, dark, or follow your device.</small></span>
+                <div class="segmented" id="set-theme" role="group" aria-label="Theme">
+                  <button type="button" data-theme-choice="light">Light</button>
+                  <button type="button" data-theme-choice="dark">Dark</button>
+                  <button type="button" data-theme-choice="system">System</button>
+                </div>
+              </div>
+              <label class="setting">
+                <span><strong>Week starts on</strong><small>Used for weekly goals and the calendar.</small></span>
+                <select class="input" id="set-weekstart"><option value="1">Monday</option><option value="0">Sunday</option></select>
+              </label>
+            </div>
+            <div class="card setting-group">
+              <h2 class="card__title">Reminders</h2>
+              <div class="setting">
+                <span><strong>Habit reminders</strong><small id="set-remind-status">Give a habit a reminder time to be nudged when it’s due.</small></span>
+                <button type="button" class="switch" id="set-reminders" role="switch" aria-checked="false"><span class="sr-only">Enable reminders</span></button>
+              </div>
+              <p class="setting-note">Reminders are sent while Habitual is open in a browser tab. There’s no server, so nothing is sent while the app is closed.</p>
+            </div>
+            <div class="card setting-group">
+              <h2 class="card__title">Your data</h2>
+              <div class="setting">
+                <span><strong>Export progress</strong><small>A CSV report of every habit, every day.</small></span>
+                <button type="button" class="btn btn--ghost" data-action="export-csv"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>CSV report</button>
+              </div>
+              <div class="setting">
+                <span><strong>Backup</strong><small>Download a full backup, or restore one on another device.</small></span>
+                <div class="btn-row">
+                  <button type="button" class="btn btn--ghost" data-action="export-json"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Backup</button>
+                  <button type="button" class="btn btn--ghost" data-action="import-json"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Restore</button>
+                  <input type="file" id="import-file" accept="application/json,.json" hidden />
+                </div>
+              </div>
+              <div class="setting setting--danger">
+                <span><strong>Delete all data</strong><small>Removes every habit, note and setting from this browser.</small></span>
+                <button type="button" class="btn btn--danger" data-action="reset"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Delete all</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <p>Habitual · Built with HTML, CSS and JavaScript · Coded with care by <strong>Faith</strong></p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Bottom tab bar (mobile) -->
+  <nav class="tabbar" id="tabbar" aria-label="Main navigation"></nav>
+
+  <!-- Add / edit habit dialog -->
+  <dialog class="dialog" id="habit-dialog" aria-labelledby="dialog-title">
+    <form id="habit-form" method="dialog" novalidate>
+      <div class="dialog__head">
+        <h2 id="dialog-title">New habit</h2>
+        <button type="button" class="icon-btn icon-btn--sm" data-action="close-dialog" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="dialog__body">
+        <div class="suggestions" id="suggestions">
+          <span class="field__label">Quick start</span>
+          <div class="chips" id="suggestion-chips"></div>
+        </div>
+        <label class="field">
+          <span class="field__label">Habit name</span>
+          <input class="input" id="f-name" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Read for 20 minutes" required />
+        </label>
+        <p class="field-error" id="f-error" role="alert" hidden></p>
+        <fieldset class="field">
+          <legend class="field__label">Icon</legend>
+          <div class="emoji-grid" id="f-emoji" role="radiogroup" aria-label="Icon"></div>
+        </fieldset>
+        <div class="field-row">
+          <label class="field"><span class="field__label">Category</span><select class="input" id="f-category"></select></label>
+          <label class="field"><span class="field__label">Time of day</span>
+            <select class="input" id="f-time">
+              <option value="morning">Morning</option><option value="afternoon">Afternoon</option>
+              <option value="evening">Evening</option><option value="anytime">Anytime</option>
+            </select>
+          </label>
+        </div>
+        <fieldset class="field">
+          <legend class="field__label">Difficulty</legend>
+          <div class="segmented segmented--full" id="f-difficulty">
+            <label><input type="radio" name="difficulty" value="easy" /><span>Easy</span></label>
+            <label><input type="radio" name="difficulty" value="medium" checked /><span>Medium</span></label>
+            <label><input type="radio" name="difficulty" value="hard" /><span>Challenging</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend class="field__label">Repeat on <button type="button" class="link link--sm" id="f-days-all">Every day</button><button type="button" class="link link--sm" id="f-days-week">Weekdays</button></legend>
+          <div class="day-picker" id="f-days">
+            <label><input type="checkbox" value="1" /><span>Mon</span></label>
+            <label><input type="checkbox" value="2" /><span>Tue</span></label>
+            <label><input type="checkbox" value="3" /><span>Wed</span></label>
+            <label><input type="checkbox" value="4" /><span>Thu</span></label>
+            <label><input type="checkbox" value="5" /><span>Fri</span></label>
+            <label><input type="checkbox" value="6" /><span>Sat</span></label>
+            <label><input type="checkbox" value="0" /><span>Sun</span></label>
+          </div>
+        </fieldset>
+        <div class="field-row">
+          <label class="field"><span class="field__label">Weekly goal</span><select class="input" id="f-goal"></select></label>
+          <label class="field"><span class="field__label">Reminder <small>(optional)</small></span><input class="input" id="f-reminder" type="time" /></label>
+        </div>
+      </div>
+      <div class="dialog__foot">
+        <button type="button" class="btn btn--ghost" data-action="close-dialog">Cancel</button>
+        <button type="submit" class="btn btn--primary" id="f-submit">Create habit</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span id="toast-text"></span>
+    <button type="button" class="toast__action" id="toast-undo">Undo</button>
+  </div>
+
+  <script src="js/habits.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
